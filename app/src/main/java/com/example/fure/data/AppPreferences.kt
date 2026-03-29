@@ -2,6 +2,7 @@ package com.example.fure.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.example.fure.model.Song
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -33,9 +34,10 @@ class AppPreferences(context: Context) {
             KEY_CUSTOM_ACCENT_COLOR, KEY_CUSTOM_BACKGROUND_URI -> _customTheme.value = readCustomTheme()
             KEY_FAVORITE_IDS -> _favoriteIds.value = readFavoriteIds()
             KEY_PLAYLISTS -> _playlists.value = readPlaylists()
+            KEY_RECENT_SONG_IDS -> _recentSongIds.value = readRecentSongIds()
             KEY_BIT_PERFECT_ENABLED -> _bitPerfectEnabled.value = readBoolean(KEY_BIT_PERFECT_ENABLED)
-            KEY_TIDAL_ENABLED -> _tidalEnabled.value = readBoolean(KEY_TIDAL_ENABLED)
-            KEY_QOBUZ_ENABLED -> _qobuzEnabled.value = readBoolean(KEY_QOBUZ_ENABLED)
+            KEY_LOSSLESS_ONLY_ENABLED -> _losslessOnlyEnabled.value = readBoolean(KEY_LOSSLESS_ONLY_ENABLED)
+            KEY_CROSSFADE_DURATION_MS -> _crossfadeDurationMs.value = readInt(KEY_CROSSFADE_DURATION_MS)
         }
     }
 
@@ -51,14 +53,17 @@ class AppPreferences(context: Context) {
     private val _playlists = MutableStateFlow(readPlaylists())
     val playlists: StateFlow<Map<String, Set<Long>>> = _playlists.asStateFlow()
 
+    private val _recentSongIds = MutableStateFlow(readRecentSongIds())
+    val recentSongIds: StateFlow<List<Long>> = _recentSongIds.asStateFlow()
+
     private val _bitPerfectEnabled = MutableStateFlow(readBoolean(KEY_BIT_PERFECT_ENABLED))
     val bitPerfectEnabled: StateFlow<Boolean> = _bitPerfectEnabled.asStateFlow()
 
-    private val _tidalEnabled = MutableStateFlow(readBoolean(KEY_TIDAL_ENABLED))
-    val tidalEnabled: StateFlow<Boolean> = _tidalEnabled.asStateFlow()
+    private val _losslessOnlyEnabled = MutableStateFlow(readBoolean(KEY_LOSSLESS_ONLY_ENABLED))
+    val losslessOnlyEnabled: StateFlow<Boolean> = _losslessOnlyEnabled.asStateFlow()
 
-    private val _qobuzEnabled = MutableStateFlow(readBoolean(KEY_QOBUZ_ENABLED))
-    val qobuzEnabled: StateFlow<Boolean> = _qobuzEnabled.asStateFlow()
+    private val _crossfadeDurationMs = MutableStateFlow(readInt(KEY_CROSSFADE_DURATION_MS))
+    val crossfadeDurationMs: StateFlow<Int> = _crossfadeDurationMs.asStateFlow()
 
     init {
         prefs.registerOnSharedPreferenceChangeListener(preferenceListener)
@@ -67,8 +72,8 @@ class AppPreferences(context: Context) {
     fun getThemeMode(): ThemeMode = _themeMode.value
 
     fun setThemeMode(mode: ThemeMode) {
-        prefs.edit().putString(KEY_THEME_MODE, mode.name).apply()
-        _themeMode.value = mode
+        prefs.edit().putString(KEY_THEME_MODE, ThemeMode.DARK.name).apply()
+        _themeMode.value = ThemeMode.DARK
     }
 
     fun getCustomTheme(): CustomThemeConfig = _customTheme.value
@@ -88,14 +93,15 @@ class AppPreferences(context: Context) {
         _bitPerfectEnabled.value = enabled
     }
 
-    fun setTidalEnabled(enabled: Boolean) {
-        prefs.edit().putBoolean(KEY_TIDAL_ENABLED, enabled).apply()
-        _tidalEnabled.value = enabled
+    fun setLosslessOnlyEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_LOSSLESS_ONLY_ENABLED, enabled).apply()
+        _losslessOnlyEnabled.value = enabled
     }
 
-    fun setQobuzEnabled(enabled: Boolean) {
-        prefs.edit().putBoolean(KEY_QOBUZ_ENABLED, enabled).apply()
-        _qobuzEnabled.value = enabled
+    fun setCrossfadeDurationMs(durationMs: Int) {
+        val sanitized = durationMs.coerceIn(0, MAX_CROSSFADE_DURATION_MS)
+        prefs.edit().putInt(KEY_CROSSFADE_DURATION_MS, sanitized).apply()
+        _crossfadeDurationMs.value = sanitized
     }
 
     fun getFavoriteIds(): Set<Long> = _favoriteIds.value
@@ -117,6 +123,76 @@ class AppPreferences(context: Context) {
     fun isFavorite(songId: Long): Boolean = _favoriteIds.value.contains(songId)
 
     fun getPlaylists(): Map<String, Set<Long>> = _playlists.value
+
+    fun getRecentSongIds(): List<Long> = _recentSongIds.value
+
+    fun getCachedSongs(): List<Song> {
+        val raw = prefs.getString(KEY_CACHED_SONGS, null) ?: return emptyList()
+        return runCatching {
+            val array = JSONArray(raw)
+            buildList {
+                for (index in 0 until array.length()) {
+                    val item = array.optJSONObject(index) ?: continue
+                    val contentUri = item.optString("contentUri")
+                    if (contentUri.isBlank()) continue
+                    add(
+                        Song(
+                            id = item.optLong("id"),
+                            title = item.optString("title").ifBlank { "Unknown title" },
+                            artist = item.optString("artist").ifBlank { "Unknown artist" },
+                            album = item.optString("album").ifBlank { "Unknown album" },
+                            duration = item.optLong("duration"),
+                            dateAdded = item.optLong("dateAdded"),
+                            contentUri = contentUri,
+                            albumArtUri = item.optString("albumArtUri").ifBlank { null },
+                            trackNumber = item.optInt("trackNumber"),
+                            mimeType = item.optString("mimeType").ifBlank { null },
+                            displayName = item.optString("displayName").ifBlank { null }
+                        )
+                    )
+                }
+            }
+        }.getOrDefault(emptyList())
+    }
+
+    fun setCachedSongs(songs: List<Song>) {
+        val array = JSONArray()
+        songs.forEach { song ->
+            array.put(
+                JSONObject().apply {
+                    put("id", song.id)
+                    put("title", song.title)
+                    put("artist", song.artist)
+                    put("album", song.album)
+                    put("duration", song.duration)
+                    put("dateAdded", song.dateAdded)
+                    put("contentUri", song.contentUri)
+                    put("albumArtUri", song.albumArtUri)
+                    put("trackNumber", song.trackNumber)
+                    put("mimeType", song.mimeType)
+                    put("displayName", song.displayName)
+                }
+            )
+        }
+        prefs.edit().putString(KEY_CACHED_SONGS, array.toString()).apply()
+    }
+
+    fun recordRecentSong(songId: Long) {
+        if (songId <= 0L) return
+        val updated = buildList {
+            add(songId)
+            _recentSongIds.value.forEach { existingId ->
+                if (existingId != songId && size < MAX_RECENT_SONGS) {
+                    add(existingId)
+                }
+            }
+        }
+        saveRecentSongIds(updated)
+    }
+
+    fun clearRecentSongIds() {
+        saveRecentSongIds(emptyList())
+    }
 
     fun createPlaylist(name: String) {
         val cleanName = name.trim()
@@ -170,9 +246,15 @@ class AppPreferences(context: Context) {
         _playlists.value = playlists.toMap()
     }
 
+    private fun saveRecentSongIds(songIds: List<Long>) {
+        val array = JSONArray()
+        songIds.take(MAX_RECENT_SONGS).forEach(array::put)
+        prefs.edit().putString(KEY_RECENT_SONG_IDS, array.toString()).apply()
+        _recentSongIds.value = songIds.take(MAX_RECENT_SONGS)
+    }
+
     private fun readThemeMode(): ThemeMode {
-        val raw = prefs.getString(KEY_THEME_MODE, ThemeMode.SYSTEM.name) ?: ThemeMode.SYSTEM.name
-        return runCatching { ThemeMode.valueOf(raw) }.getOrDefault(ThemeMode.SYSTEM)
+        return ThemeMode.DARK
     }
 
     private fun readCustomTheme(): CustomThemeConfig {
@@ -207,6 +289,21 @@ class AppPreferences(context: Context) {
         }.getOrDefault(emptyMap())
     }
 
+    private fun readRecentSongIds(): List<Long> {
+        val raw = prefs.getString(KEY_RECENT_SONG_IDS, null) ?: return emptyList()
+        return runCatching {
+            val array = JSONArray(raw)
+            buildList {
+                repeat(array.length()) { index ->
+                    val songId = array.optLong(index)
+                    if (songId > 0L && songId !in this) {
+                        add(songId)
+                    }
+                }
+            }.take(MAX_RECENT_SONGS)
+        }.getOrDefault(emptyList())
+    }
+
     private fun playlistsToJson(playlists: Map<String, Set<Long>>): String {
         val json = JSONObject()
         playlists.forEach { (name, ids) ->
@@ -219,16 +316,22 @@ class AppPreferences(context: Context) {
 
     private fun readBoolean(key: String): Boolean = prefs.getBoolean(key, false)
 
+    private fun readInt(key: String): Int = prefs.getInt(key, 0)
+
     companion object {
         private const val PREFS_NAME = "fure_prefs"
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_FAVORITE_IDS = "favorite_ids"
         private const val KEY_PLAYLISTS = "playlists"
+        private const val KEY_RECENT_SONG_IDS = "recent_song_ids"
         private const val KEY_CUSTOM_ACCENT_COLOR = "custom_accent_color"
         private const val KEY_CUSTOM_BACKGROUND_URI = "custom_background_uri"
         private const val KEY_BIT_PERFECT_ENABLED = "bit_perfect_enabled"
-        private const val KEY_TIDAL_ENABLED = "tidal_enabled"
-        private const val KEY_QOBUZ_ENABLED = "qobuz_enabled"
+        private const val KEY_LOSSLESS_ONLY_ENABLED = "lossless_only_enabled"
+        private const val KEY_CROSSFADE_DURATION_MS = "crossfade_duration_ms"
+        private const val KEY_CACHED_SONGS = "cached_songs"
         private const val DEFAULT_CUSTOM_ACCENT_COLOR = -10793473
+        private const val MAX_CROSSFADE_DURATION_MS = 8000
+        private const val MAX_RECENT_SONGS = 24
     }
 }

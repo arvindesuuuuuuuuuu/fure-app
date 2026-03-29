@@ -1,60 +1,66 @@
 package com.example.fure.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.fure.data.CustomThemeConfig
 import com.example.fure.data.ThemeMode
 
 private val FureDarkScheme = darkColorScheme(
-    primary = Color(0xFFB2A3FF),
-    onPrimary = Color(0xFF1B1435),
-    primaryContainer = Color(0xFF32245F),
-    onPrimaryContainer = Color(0xFFE6DFFF),
-    secondary = Color(0xFF8DE1FF),
-    onSecondary = Color(0xFF082433),
-    secondaryContainer = Color(0xFF173747),
-    onSecondaryContainer = Color(0xFFD1F4FF),
-    tertiary = Color(0xFFFFB38F),
-    onTertiary = Color(0xFF3A190D),
-    tertiaryContainer = Color(0xFF5A2D1D),
-    onTertiaryContainer = Color(0xFFFFDBCC),
-    background = Color(0xFF090B12),
-    onBackground = Color(0xFFF4F3FB),
-    surface = Color(0xFF11141D),
-    onSurface = Color(0xFFF4F3FB),
-    surfaceVariant = Color(0xFF1B2230),
-    onSurfaceVariant = Color(0xFFD7DCE7),
-    outline = Color(0xFF8791A6),
-    surfaceTint = Color(0xFFB2A3FF)
+    primary = Color(0xFF1ED760),
+    onPrimary = Color(0xFF04140A),
+    primaryContainer = Color(0xFF123F22),
+    onPrimaryContainer = Color(0xFFB8F8CF),
+    secondary = Color(0xFF7BE495),
+    onSecondary = Color(0xFF0B1A10),
+    secondaryContainer = Color(0xFF173324),
+    onSecondaryContainer = Color(0xFFD1F8DA),
+    tertiary = Color(0xFF9FE870),
+    onTertiary = Color(0xFF13210B),
+    tertiaryContainer = Color(0xFF243C15),
+    onTertiaryContainer = Color(0xFFD9F7C1),
+    background = Color(0xFF0F141B),
+    onBackground = Color(0xFFF7F9FC),
+    surface = Color(0xFF171D26),
+    onSurface = Color(0xFFF7F9FC),
+    surfaceVariant = Color(0xFF202A34),
+    onSurfaceVariant = Color(0xFFDDE4EC),
+    outline = Color(0xFF6A7785),
+    surfaceTint = Color(0xFF1ED760)
 )
 
 private val FureLightScheme = lightColorScheme(
-    primary = Color(0xFF5C4DFF),
+    primary = Color(0xFF179C46),
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFE5E0FF),
-    onPrimaryContainer = Color(0xFF22175F),
-    secondary = Color(0xFF0F8DB5),
+    primaryContainer = Color(0xFFD4F6DF),
+    onPrimaryContainer = Color(0xFF063918),
+    secondary = Color(0xFF2E7D4F),
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFD6F3FC),
-    onSecondaryContainer = Color(0xFF002A38),
-    tertiary = Color(0xFFDE6D3C),
+    secondaryContainer = Color(0xFFD6F0DD),
+    onSecondaryContainer = Color(0xFF0D2B18),
+    tertiary = Color(0xFF5A8E2C),
     onTertiary = Color.White,
-    tertiaryContainer = Color(0xFFFFDDCF),
-    onTertiaryContainer = Color(0xFF4D1702),
-    background = Color(0xFFF4F6FC),
-    onBackground = Color(0xFF12141B),
-    surface = Color(0xFFFCFCFF),
-    onSurface = Color(0xFF12141B),
-    surfaceVariant = Color(0xFFE7EBF8),
-    onSurfaceVariant = Color(0xFF444B5D),
-    outline = Color(0xFF6A7285),
-    surfaceTint = Color(0xFF5C4DFF)
+    tertiaryContainer = Color(0xFFE0F2CF),
+    onTertiaryContainer = Color(0xFF172A08),
+    background = Color(0xFFF7FAF7),
+    onBackground = Color(0xFF111111),
+    surface = Color(0xFFFFFFFF),
+    onSurface = Color(0xFF111111),
+    surfaceVariant = Color(0xFFE9F1EA),
+    onSurfaceVariant = Color(0xFF364238),
+    outline = Color(0xFF7A877C),
+    surfaceTint = Color(0xFF179C46)
 )
 
 private val SunsetScheme = lightColorScheme(
@@ -75,7 +81,7 @@ private val SunsetScheme = lightColorScheme(
     surface = Color(0xFFFFF8F3),
     onSurface = Color(0xFF2E1A16),
     surfaceVariant = Color(0xFFFFD3C1),
-    onSurfaceVariant = Color(0xFF6D4A42),
+    onSurfaceVariant = Color(0xFF5E3E38),
     outline = Color(0xFFA35B4D),
     surfaceTint = Color(0xFFE1533C)
 )
@@ -98,8 +104,8 @@ private val ForestScheme = darkColorScheme(
     surface = Color(0xFF132019),
     onSurface = Color(0xFFEAF6EA),
     surfaceVariant = Color(0xFF1D3125),
-    onSurfaceVariant = Color(0xFFC0D2C1),
-    outline = Color(0xFF7E9A84),
+    onSurfaceVariant = Color(0xFFD0DED1),
+    outline = Color(0xFF92AA96),
     surfaceTint = Color(0xFF6BC17A)
 )
 
@@ -121,8 +127,8 @@ private val OceanScheme = darkColorScheme(
     surface = Color(0xFF10212D),
     onSurface = Color(0xFFEAF7FF),
     surfaceVariant = Color(0xFF193140),
-    onSurfaceVariant = Color(0xFFC5D4DF),
-    outline = Color(0xFF7D97A6),
+    onSurfaceVariant = Color(0xFFD5E1E8),
+    outline = Color(0xFF90A8B6),
     surfaceTint = Color(0xFF5CC8FF)
 )
 
@@ -144,32 +150,130 @@ private val RoseScheme = lightColorScheme(
     surface = Color(0xFFFFF8FA),
     onSurface = Color(0xFF30131E),
     surfaceVariant = Color(0xFFFFCADB),
-    onSurfaceVariant = Color(0xFF714B58),
+    onSurfaceVariant = Color(0xFF65424E),
     outline = Color(0xFFA45C73),
     surfaceTint = Color(0xFFDA3E78)
 )
 
 private val MidnightScheme = darkColorScheme(
-    primary = Color(0xFFC4A1FF),
-    onPrimary = Color(0xFF1C1230),
-    primaryContainer = Color(0xFF392456),
-    onPrimaryContainer = Color(0xFFE9DEFF),
-    secondary = Color(0xFFFFC86B),
-    onSecondary = Color(0xFF402C00),
-    secondaryContainer = Color(0xFF5C4100),
-    onSecondaryContainer = Color(0xFFFFE1AC),
-    tertiary = Color(0xFF7FDBFF),
-    onTertiary = Color(0xFF003547),
-    tertiaryContainer = Color(0xFF004D65),
-    onTertiaryContainer = Color(0xFFB7ECFF),
-    background = Color(0xFF07070F),
-    onBackground = Color(0xFFF2F0FF),
-    surface = Color(0xFF121222),
-    onSurface = Color(0xFFF2F0FF),
-    surfaceVariant = Color(0xFF1D1D32),
-    onSurfaceVariant = Color(0xFFCAC6E3),
-    outline = Color(0xFF8D8AA6),
-    surfaceTint = Color(0xFFC4A1FF)
+    primary = Color(0xFF1ED760),
+    onPrimary = Color(0xFF041109),
+    primaryContainer = Color(0xFF123C22),
+    onPrimaryContainer = Color(0xFFC7F8D6),
+    secondary = Color(0xFF74E390),
+    onSecondary = Color(0xFF08140D),
+    secondaryContainer = Color(0xFF173324),
+    onSecondaryContainer = Color(0xFFD0F8D9),
+    tertiary = Color(0xFF9BEA69),
+    onTertiary = Color(0xFF101E08),
+    tertiaryContainer = Color(0xFF243816),
+    onTertiaryContainer = Color(0xFFDDF7C8),
+    background = Color(0xFF050505),
+    onBackground = Color(0xFFF3F3F3),
+    surface = Color(0xFF121212),
+    onSurface = Color(0xFFF3F3F3),
+    surfaceVariant = Color(0xFF1B1B1B),
+    onSurfaceVariant = Color(0xFFCACACA),
+    outline = Color(0xFF2F2F2F),
+    surfaceTint = Color(0xFF1ED760)
+)
+
+private val FureTypography = Typography(
+    displayLarge = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.Black,
+        fontSize = 44.sp,
+        lineHeight = 48.sp,
+        letterSpacing = (-0.6).sp
+    ),
+    headlineLarge = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.ExtraBold,
+        fontSize = 34.sp,
+        lineHeight = 38.sp,
+        letterSpacing = (-0.4).sp
+    ),
+    headlineMedium = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.Bold,
+        fontSize = 30.sp,
+        lineHeight = 34.sp,
+        letterSpacing = (-0.25).sp
+    ),
+    headlineSmall = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.Bold,
+        fontSize = 24.sp,
+        lineHeight = 28.sp,
+        letterSpacing = (-0.15).sp
+    ),
+    titleLarge = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 20.sp,
+        lineHeight = 26.sp,
+        letterSpacing = (-0.1).sp
+    ),
+    titleMedium = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 17.sp,
+        lineHeight = 22.sp
+    ),
+    titleSmall = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.Medium,
+        fontSize = 15.sp,
+        lineHeight = 20.sp
+    ),
+    bodyLarge = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.Normal,
+        fontSize = 16.sp,
+        lineHeight = 22.sp
+    ),
+    bodyMedium = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.Normal,
+        fontSize = 14.sp,
+        lineHeight = 20.sp
+    ),
+    bodySmall = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.Normal,
+        fontSize = 12.sp,
+        lineHeight = 17.sp,
+        letterSpacing = 0.1.sp
+    ),
+    labelLarge = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 14.sp,
+        lineHeight = 18.sp,
+        letterSpacing = 0.2.sp
+    ),
+    labelMedium = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.Medium,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 0.35.sp
+    ),
+    labelSmall = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.Medium,
+        fontSize = 11.sp,
+        lineHeight = 14.sp,
+        letterSpacing = 0.35.sp
+    )
+)
+
+private val FureShapes = Shapes(
+    extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(10.dp),
+    small = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
+    medium = androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
+    large = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
+    extraLarge = androidx.compose.foundation.shape.RoundedCornerShape(36.dp)
 )
 
 @Composable
@@ -181,24 +285,12 @@ fun FureTheme(
     ),
     content: @Composable () -> Unit
 ) {
-    val followSystemDark = isSystemInDarkTheme()
-    val colorScheme = when (themeMode) {
-        ThemeMode.SYSTEM -> if (followSystemDark) FureDarkScheme else FureLightScheme
-        ThemeMode.LIGHT -> FureLightScheme
-        ThemeMode.DARK -> FureDarkScheme
-        ThemeMode.SUNSET -> SunsetScheme
-        ThemeMode.FOREST -> ForestScheme
-        ThemeMode.OCEAN -> OceanScheme
-        ThemeMode.ROSE -> RoseScheme
-        ThemeMode.MIDNIGHT -> MidnightScheme
-        ThemeMode.CUSTOM -> customColorScheme(
-            accent = Color(customTheme.accentColor),
-            darkTheme = followSystemDark
-        )
-    }
+    val colorScheme = MidnightScheme
 
     MaterialTheme(
         colorScheme = colorScheme,
+        typography = FureTypography,
+        shapes = FureShapes,
         content = content
     )
 }
@@ -227,13 +319,13 @@ private fun customColorScheme(
             onTertiary = Color(0xFF26140D),
             tertiaryContainer = normalizedAccent.mix(Color(0xFF3F251E), 0.64f),
             onTertiaryContainer = Color(0xFFFFDDD2),
-            background = Color(0xFF080A11),
-            onBackground = Color(0xFFF3F2FA),
-            surface = Color(0xFF10131B),
-            onSurface = Color(0xFFF3F2FA),
-            surfaceVariant = normalizedAccent.mix(Color(0xFF1A2230), 0.86f),
-            onSurfaceVariant = Color(0xFFE0E5EF),
-            outline = normalizedAccent.mix(Color(0xFF97A0B3), 0.48f),
+            background = Color(0xFF10151C),
+            onBackground = Color(0xFFF7F9FC),
+            surface = Color(0xFF171D26),
+            onSurface = Color(0xFFF7F9FC),
+            surfaceVariant = normalizedAccent.mix(Color(0xFF212A34), 0.84f),
+            onSurfaceVariant = Color(0xFFDFE5EC),
+            outline = normalizedAccent.mix(Color(0xFF8993A1), 0.48f),
             surfaceTint = normalizedAccent
         )
     } else {
@@ -250,12 +342,12 @@ private fun customColorScheme(
             onTertiary = Color.White,
             tertiaryContainer = normalizedAccent.mix(Color(0xFFFFE1D7), 0.84f),
             onTertiaryContainer = Color(0xFF451405),
-            background = Color(0xFF0E1017),
-            onBackground = Color.White,
+            background = Color(0xFFF7FAF7),
+            onBackground = Color(0xFF151515),
             surface = normalizedAccent.mix(Color(0xFFFBFBFF), 0.9f),
             onSurface = Color(0xFF181A22),
             surfaceVariant = normalizedAccent.mix(Color(0xFFE7ECF7), 0.9f),
-            onSurfaceVariant = Color(0xFF3E4658),
+            onSurfaceVariant = Color(0xFF333B4A),
             outline = normalizedAccent.mix(Color(0xFF70798C), 0.5f),
             surfaceTint = normalizedAccent
         )

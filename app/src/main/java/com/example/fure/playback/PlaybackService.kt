@@ -17,7 +17,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 class PlaybackService : MediaSessionService() {
@@ -26,6 +29,11 @@ class PlaybackService : MediaSessionService() {
     private var mediaSession: MediaSession? = null
     private lateinit var appPreferences: AppPreferences
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var volumeRampJob: Job? = null
+    private var crossfadeMonitorJob: Job? = null
+    private var currentBitPerfectEnabled = false
+    private var currentCrossfadeDurationMs = 0
+    private var fadedMediaId: String? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -42,7 +50,17 @@ class PlaybackService : MediaSessionService() {
                 setAudioAttributes(audioAttributes, true)
                 setHandleAudioBecomingNoisy(true)
                 repeatMode = Player.REPEAT_MODE_OFF
-                applyBitPerfectPreference(appPreferences.bitPerfectEnabled.value)
+                addListener(
+                    object : Player.Listener {
+                        override fun onMediaItemTransition(
+                            mediaItem: androidx.media3.common.MediaItem?,
+                            reason: Int
+                        ) {
+                            fadedMediaId = null
+                            applyFadeInIfEnabled()
+                        }
+                    }
+                )
             }
 
         player = exoPlayer
@@ -52,9 +70,19 @@ class PlaybackService : MediaSessionService() {
 
         serviceScope.launch {
             appPreferences.bitPerfectEnabled.collectLatest { enabled ->
-                player?.applyBitPerfectPreference(enabled)
+                currentBitPerfectEnabled = enabled
+                player?.refreshAudioPreferences()
             }
         }
+
+        serviceScope.launch {
+            appPreferences.crossfadeDurationMs.collectLatest { durationMs ->
+                currentCrossfadeDurationMs = durationMs
+                player?.refreshAudioPreferences()
+            }
+        }
+
+        startCrossfadeMonitor()
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession {
@@ -62,12 +90,11 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onTaskRemoved(rootIntent: Intent?) {
-        player?.apply {
-            playWhenReady = false
-            stop()
-            clearMediaItems()
+        val exoPlayer = player
+        if (exoPlayer == null || !exoPlayer.isPlaying) {
+            stopSelf()
         }
-        stopSelf()
+        super.onTaskRemoved(rootIntent)
     }
 
     override fun onDestroy() {
@@ -76,6 +103,8 @@ class PlaybackService : MediaSessionService() {
             release()
         }
 
+        volumeRampJob?.cancel()
+        crossfadeMonitorJob?.cancel()
         mediaSession = null
         player = null
         serviceScope.cancel()
@@ -83,10 +112,17 @@ class PlaybackService : MediaSessionService() {
         super.onDestroy()
     }
 
+    private fun ExoPlayer.refreshAudioPreferences() {
+        applyBitPerfectPreference(currentBitPerfectEnabled)
+        if (currentCrossfadeDurationMs <= 0) {
+            setVolume(1f)
+        }
+    }
+
     private fun ExoPlayer.applyBitPerfectPreference(enabled: Boolean) {
         val offloadPreferences = TrackSelectionParameters.AudioOffloadPreferences.Builder()
             .setAudioOffloadMode(
-                if (enabled) {
+                if (enabled && currentCrossfadeDurationMs == 0) {
                     TrackSelectionParameters.AudioOffloadPreferences.AUDIO_OFFLOAD_MODE_ENABLED
                 } else {
                     TrackSelectionParameters.AudioOffloadPreferences.AUDIO_OFFLOAD_MODE_DISABLED
@@ -103,6 +139,77 @@ class PlaybackService : MediaSessionService() {
 
         if (enabled && playbackParameters != PlaybackParameters.DEFAULT) {
             setPlaybackParameters(PlaybackParameters.DEFAULT)
+        }
+    }
+
+    private fun startCrossfadeMonitor() {
+        crossfadeMonitorJob?.cancel()
+        crossfadeMonitorJob = serviceScope.launch {
+            while (isActive) {
+                val exoPlayer = player
+                if (exoPlayer != null) {
+                    maybeFadeOutCurrentTrack(exoPlayer)
+                }
+                delay(220L)
+            }
+        }
+    }
+
+    private fun maybeFadeOutCurrentTrack(exoPlayer: ExoPlayer) {
+        val crossfadeMs = currentCrossfadeDurationMs
+        if (crossfadeMs <= 0) return
+        if (!exoPlayer.isPlaying || exoPlayer.playbackState != Player.STATE_READY) return
+        if (!exoPlayer.hasNextMediaItem() && exoPlayer.repeatMode != Player.REPEAT_MODE_ALL) return
+
+        val durationMs = exoPlayer.duration
+        val positionMs = exoPlayer.currentPosition
+        val currentMediaId = exoPlayer.currentMediaItem?.mediaId ?: return
+
+        if (durationMs <= 0L || currentMediaId == fadedMediaId) return
+
+        val remainingMs = durationMs - positionMs
+        if (remainingMs in 1..crossfadeMs.toLong()) {
+            fadedMediaId = currentMediaId
+            rampPlayerVolume(
+                from = exoPlayer.volume,
+                to = 0f,
+                durationMs = remainingMs.toInt().coerceAtLeast(120)
+            )
+        }
+    }
+
+    private fun applyFadeInIfEnabled() {
+        val exoPlayer = player ?: return
+        val crossfadeMs = currentCrossfadeDurationMs
+        if (crossfadeMs <= 0) {
+            exoPlayer.volume = 1f
+            return
+        }
+
+        exoPlayer.volume = 0f
+        rampPlayerVolume(from = 0f, to = 1f, durationMs = crossfadeMs.coerceAtLeast(180))
+    }
+
+    private fun rampPlayerVolume(
+        from: Float,
+        to: Float,
+        durationMs: Int
+    ) {
+        volumeRampJob?.cancel()
+        if (durationMs <= 0) {
+            player?.volume = to
+            return
+        }
+
+        volumeRampJob = serviceScope.launch {
+            val steps = 20
+            val stepDelayMs = (durationMs / steps).coerceAtLeast(16)
+            repeat(steps) { step ->
+                val progress = (step + 1) / steps.toFloat()
+                player?.volume = from + (to - from) * progress
+                delay(stepDelayMs.toLong())
+            }
+            player?.volume = to
         }
     }
 

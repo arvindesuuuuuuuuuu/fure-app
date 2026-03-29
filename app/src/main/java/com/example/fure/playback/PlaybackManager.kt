@@ -124,6 +124,17 @@ class PlaybackManager(
         }
     }
 
+    fun moveQueueItem(fromIndex: Int, toIndex: Int) {
+        connection.withController { controller ->
+            if (controller.mediaItemCount <= 1) return@withController
+            if (fromIndex !in 0 until controller.mediaItemCount) return@withController
+            if (toIndex !in 0 until controller.mediaItemCount) return@withController
+            if (fromIndex == toIndex) return@withController
+
+            controller.moveMediaItem(fromIndex, toIndex)
+        }
+    }
+
     fun stopPlaybackAndClose() {
         connection.withController { controller ->
             controller.pause()
@@ -139,6 +150,7 @@ class PlaybackManager(
             putString(EXTRA_ALBUM, album)
             putString(EXTRA_ALBUM_ART_URI, albumArtUri)
             putString(EXTRA_MIME_TYPE, mimeType)
+            putString(EXTRA_DISPLAY_NAME, displayName)
         }
 
         val metadata = MediaMetadata.Builder()
@@ -152,6 +164,7 @@ class PlaybackManager(
         return MediaItem.Builder()
             .setMediaId(id.toString())
             .setUri(Uri.parse(contentUri))
+            .setMimeType(mimeType)
             .setMediaMetadata(metadata)
             .build()
     }
@@ -162,6 +175,7 @@ class PlaybackManager(
         const val EXTRA_ALBUM = "extra_album"
         const val EXTRA_ALBUM_ART_URI = "extra_album_art_uri"
         const val EXTRA_MIME_TYPE = "extra_mime_type"
+        const val EXTRA_DISPLAY_NAME = "extra_display_name"
 
         private const val PREVIOUS_RESET_THRESHOLD_MS = 3_000L
     }

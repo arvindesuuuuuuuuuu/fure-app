@@ -154,6 +154,8 @@ class PlaybackConnection(
             albumArtUri = extras?.getString(PlaybackManager.EXTRA_ALBUM_ART_URI)
                 ?: metadata.artworkUri?.toString(),
             mimeType = extras?.getString(PlaybackManager.EXTRA_MIME_TYPE)
+                ?: localConfiguration?.mimeType,
+            displayName = extras?.getString(PlaybackManager.EXTRA_DISPLAY_NAME)
         )
     }
 }
